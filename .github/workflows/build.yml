@@ -1,0 +1,19 @@
+name: Compilar VST3 (Windows)
+on: [push, workflow_dispatch]
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configurar
+        run: cmake -B build -A x64 -DAZA_BUILD_TESTS=ON
+      - name: Compilar
+        run: cmake --build build --config Release --parallel
+      - name: Pruebas
+        run: |
+          $t = Get-ChildItem build -Recurse -Filter AzATests.exe | Select-Object -First 1
+          & $t.FullName
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AzA-MACHINE-DISC-Windows
+          path: build/AzAMachineDisc_artefacts/Release/
